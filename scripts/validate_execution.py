@@ -206,6 +206,48 @@ class Check:
             self.artifact(review.get('evidence'), path + '.execution.review.evidence')
 
 
+def check_native_references(check, data, saved):
+    """Compare the planned references to independently observed native bindings."""
+    from validate_prompt_format import textual_asset_reference
+    if textual_asset_reference(saved['text']):
+        check.issue('PROMPT_TEXTUAL_ASSET_REFERENCE', 'readback.text', 'Replace literal asset names using the platform adapter')
+    expected = check.rows(data.get('expected_references'), 'expected_references')
+    actual = check.rows(saved.get('native_references'), 'readback.native_references')
+    if not expected and not actual:
+        if re.search(r'@[\w\u4e00-\u9fff]|\{\{Mixed\s+\d+', saved['text'], re.I):
+            check.issue('NATIVE_REFERENCE_MISSING', 'readback', 'Mention-like text without observed native bindings')
+        return
+    check.text(data.get('platform'), 'platform')
+    check.text(saved.get('adapter'), 'readback.adapter')
+    def identities(rows, path):
+        result = []
+        for i, value in enumerate(rows):
+            row = check.obj(value, f'{path}.{i}')
+            identity = tuple(check.text(row.get(k), f'{path}.{i}.{k}') for k in ('role', 'asset_id', 'kind', 'slot'))
+            if identity[2] not in ('mention', 'port'):
+                check.issue('NATIVE_REFERENCE_KIND', path, 'Use an editor mention or a structured input port')
+            if path.startswith('readback') and identity[2] == 'mention':
+                token = check.text(row.get('token'), f'{path}.{i}.token')
+                if token and token not in saved['text']:
+                    check.issue('NATIVE_REFERENCE_TOKEN', path, 'Saved prompt lacks the observed mention')
+            result.append(identity)
+        return result
+    if identities(expected, 'expected_references') != identities(actual, 'readback.native_references'):
+        check.issue('NATIVE_REFERENCE_MISMATCH', 'readback.native_references', 'Compare ordered roles, asset IDs, binding kinds and slots')
+    tokens = [row['token'] for row in actual if isinstance(row, dict) and row.get('kind') == 'mention'
+              and isinstance(row.get('token'), str) and row['token'].strip()]
+    if tokens:
+        pattern = '|'.join(re.escape(token) for token in sorted(set(tokens), key=len, reverse=True))
+        matches = list(re.finditer(pattern, saved['text']))
+        if [m[0] for m in matches] != tokens:
+            check.issue('NATIVE_REFERENCE_OCCURRENCES', 'readback.text', 'Read back each mention in its actual text position')
+        remaining = re.sub(pattern, '', saved['text'])
+    else:
+        remaining = saved['text']
+    if re.search(r'(?<![\w.])@(?:图片|视频|音频|素材|image|video|audio)\s*\d+|\{\{Mixed\s+\d+', remaining, re.I):
+        check.issue('NATIVE_REFERENCE_MISSING', 'readback.text', 'Unaccounted media token outside verified mentions')
+
+
 def check_video_prompt(check, data):
     """Compare one saved platform draft with its approved workbook source."""
     from validate_excel_layout import ID_HEADERS, PROMPT_HEADERS, read_xlsx
@@ -249,6 +291,8 @@ def check_video_prompt(check, data):
         check.issue('PROMPT_READBACK_UNAVAILABLE', 'readback', 'Require complete saved text from the target platform node')
     elif saved['text'] != matches[0]:
         check.issue('PROMPT_READBACK_MISMATCH', 'readback.text', 'Pause this package and compare against the approved source')
+    else:
+        check_native_references(check, data, saved)
 
 
 def validate(data, *, stage='first_frame', base_dir=None):

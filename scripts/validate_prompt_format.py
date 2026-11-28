@@ -18,6 +18,22 @@ TIME = re.compile(r'(\d+(?::\d+){0,2}(?:\.\d+)?)\s*[—–\-~至]\s*(\d+(?::\d+)
 PLACEHOLDER = re.compile(r'\[(?=[^\]\n]*(?:描述|角色|身高|状态|时长|起止|景别|运镜|完整段落|阶段|原生|比例|光线|禁止|最后|本片|本镜|对应))[^\]\n]+\]|<原生[^>]*引用>|同上|同前镜|待填写')
 
 
+MEDIA_FILENAME = re.compile(r'[\w·（）()—–.-]+\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|mp4|mov|webm|mp3|wav)\b', re.I)
+QUOTED_ASSET = re.compile(r'(?:见|对照|参考|取|依照|引用)\s*[《「“"](?:新版首帧|首帧|人物设定|动作关键帧|物品设定|动作参考|素材)[^》」”"\n]*[》」”"]')
+
+
+def textual_asset_reference(text):
+    """Lint visible prose; only platform readback can establish a native binding."""
+    body = text.split('素材与执行说明：', 1)[0]
+    for match in MEDIA_FILENAME.finditer(body):
+        # A platform may serialize a real mention as @filename. Check its identity
+        # separately in the execution gate rather than certifying it from text.
+        if match.start() == 0 or body[match.start() - 1] != '@':
+            return match[0]
+    match = QUOTED_ASSET.search(body)
+    return match[0] if match else None
+
+
 def bounds(text):
     match = TIME.search(text)
     if not match:
@@ -47,6 +63,9 @@ def validate(text, mode='auto'):
         return {'status': 'invalid', 'errors': [{'code': 'PROMPT_EMPTY'}], 'shots': 0}
     # Workbook markdown previews may contain explicit line breaks.
     text = text.replace('<br>', '\n').replace('\r\n', '\n')
+    textual_ref = textual_asset_reference(text)
+    if textual_ref:
+        error('PROMPT_TEXTUAL_ASSET_REFERENCE', value=textual_ref)
     markers = []
     for title in SECTIONS:
         pattern = re.escape(title).replace('：', '[:：]')

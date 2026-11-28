@@ -54,6 +54,8 @@ continue镜头检查 `source_clip`、`frame_index`（0-based非负整数）、`t
 
 ## video_prompt提交前原词检查
 
+期望清单从镜头配对取得，读回清单从保存后重新打开的目标节点取得。按正文顺序逐次登记原生提及，同一素材提及两次登记两次。核对标签关联的真实素材 ID；界面仅给缩略图或编号时，沿该附件槽核对来源。只支持结构化输入的平台使用 kind=port，按模型端口顺序登记。没有外部素材时两份清单显式填空数组。无法读回时暂停该节点。脚本离线比对登记，实站验证由适配器完成。
+
 `python "<skill-dir>/scripts/validate_execution.py" "<prompt-check.json>" --stage video_prompt`
 
 复用已有审批证据与真实平台读回数据生成检查记录。字段如下：
@@ -68,7 +70,13 @@ continue镜头检查 `source_clip`、`frame_index`（0-based非负整数）、`t
     "workbook": {"file": "分镜.xlsx", "sha256": "已审核文件的64位SHA256"}
   },
   "target_node_id": "真实目标节点ID",
-  "readback": {"node_id": "同一真实节点ID", "complete": true, "text": "平台实际保存的完整文本"}
+    "platform":"updream",
+    "expected_references":[{"role":"character","asset_id":"预期素材ID","kind":"mention","slot":"预期附件槽"}],
+    "readback":{
+      "node_id":"同一真实节点ID","complete":true,"text":"平台实际保存的完整文本",
+      "adapter":"实际调用的平台工具或编辑器",
+      "native_references":[{"role":"character","asset_id":"读回素材ID","kind":"mention","slot":"读回槽标识","token":"平台标签在正文中的实际序列化"}]
+    }
 }
 ```
 
