@@ -6,10 +6,36 @@ from validate_prompt_format import textual_asset_reference
 
 
 class ReferenceTests(unittest.TestCase):
+    def test_updream_native_round_trip(self):
+        from updream_mentions import bind_legacy_prompt, MENTION
+        assets = {'pose.png': 'https://example.org/current.png'}
+        prompt = bind_legacy_prompt('手势取《pose.png》，海报标题《春天》。', assets)
+        self.assertEqual(MENTION.findall(prompt), list(assets.items()))
+        self.assertIn('《春天》', prompt)
+        self.assertIsNone(textual_asset_reference(prompt))
+        self.assertIsNotNone(textual_asset_reference(prompt + '参考 old.png'))
+        self.assertEqual(bind_legacy_prompt(prompt, assets), prompt)
+        with self.assertRaises(ValueError):
+            bind_legacy_prompt('《pose.png》', {'pose.png':'name without an actual URL'})
+
     def test_textual_refs(self):
         for text in ['手部见《取伞.png》', '参考“取伞.webp”', '起幅取《新版首帧-单伞取物》', '参考 pose.jpg']:
             with self.subTest(text=text):
                 self.assertTrue(textual_asset_reference(text))
+
+    def test_role_in_bound_filename_is_not_a_placeholder(self):
+        from test_validate_prompt_format import VALID
+        from validate_prompt_format import validate
+        body = VALID.replace('中年', '参考@[协会角色.png](https://example.org/ref.png)')
+        self.assertEqual(validate(body)['errors'], [])
+
+    def test_unbound_at_filename_beside_a_valid_mention(self):
+        row = dict(role='start', asset_id='abc', kind='mention', slot='image:1')
+        checker = Check(None)
+        check_native_references(checker, dict(expected_references=[row], platform='updream'),
+                                dict(native_references=[dict(row, token='@图片1')], adapter='editor',
+                                     text='起幅取@图片1，手势取@old.png'))
+        self.assertIn('NATIVE_REFERENCE_MISSING', {e['code'] for e in checker.errors})
 
     def test_ordinary_title_and_native_display_name(self):
         for text in ['海报上写着《非凡之爱》。', '造型取 @pose.png 。', '手部动作清晰。']:

@@ -11,6 +11,8 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 
+from updream_mentions import MENTION
+
 SECTIONS = ['整体视频风格设定：', '光源设定：', '光影系统：', '【角色与场景定义】', '【角色比例强制约束】', '【角色状态特别说明】', '【具体情节描述】', '【全局补充（结尾）】']
 PHASE = re.compile(r'(?m)^\s*第[一二三四五六七八九十百\d]+阶段[:：]([^\n]*)')
 SHOT = re.compile(r'(?m)^\s*【镜头(?P<number>\d+|[①-⑳])——(?P<title>[^】]+)】(?P<time>[^\n]*)')
@@ -25,6 +27,7 @@ QUOTED_ASSET = re.compile(r'(?:见|对照|参考|取|依照|引用)\s*[《「“
 def textual_asset_reference(text):
     """Lint visible prose; only platform readback can establish a native binding."""
     body = text.split('素材与执行说明：', 1)[0]
+    body = MENTION.sub('', body)
     for match in MEDIA_FILENAME.finditer(body):
         # A platform may serialize a real mention as @filename. Check its identity
         # separately in the execution gate rather than certifying it from text.
@@ -85,8 +88,9 @@ def validate(text, mode='auto'):
     for title, body in bodies.items():
         if not re.search(r'[\w\u4e00-\u9fff]', body):
             error('PROMPT_SECTION_EMPTY', section=title)
-    if PLACEHOLDER.search(text):
-        error('PROMPT_PLACEHOLDER', value=PLACEHOLDER.search(text)[0])
+    placeholder = PLACEHOLDER.search(MENTION.sub('', text))
+    if placeholder:
+        error('PROMPT_PLACEHOLDER', value=placeholder[0])
     story = bodies['【具体情节描述】']
     total_match = re.search(r'总计\s*(\d+(?:\.\d+)?)\s*秒', story)
     total = float(total_match[1]) if total_match else None

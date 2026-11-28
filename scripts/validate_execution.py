@@ -208,13 +208,13 @@ class Check:
 
 def check_native_references(check, data, saved):
     """Compare the planned references to independently observed native bindings."""
-    from validate_prompt_format import textual_asset_reference
+    from validate_prompt_format import MEDIA_FILENAME, textual_asset_reference
     if textual_asset_reference(saved['text']):
         check.issue('PROMPT_TEXTUAL_ASSET_REFERENCE', 'readback.text', 'Replace literal asset names using the platform adapter')
     expected = check.rows(data.get('expected_references'), 'expected_references')
     actual = check.rows(saved.get('native_references'), 'readback.native_references')
     if not expected and not actual:
-        if re.search(r'@[\w\u4e00-\u9fff]|\{\{Mixed\s+\d+', saved['text'], re.I):
+        if re.search(r'@(?:\[|[\w\u4e00-\u9fff])|\{\{Mixed\s+\d+', saved['text'], re.I):
             check.issue('NATIVE_REFERENCE_MISSING', 'readback', 'Mention-like text without observed native bindings')
         return
     check.text(data.get('platform'), 'platform')
@@ -245,7 +245,8 @@ def check_native_references(check, data, saved):
         remaining = re.sub(pattern, '', saved['text'])
     else:
         remaining = saved['text']
-    if re.search(r'@(?:图片|视频|音频|素材|image|video|audio)\s*\d+|\{\{Mixed\s+\d+', remaining, re.I):
+    if (re.search(r'@\[|@(?:图片|视频|音频|素材|image|video|audio)\s*\d+|\{\{Mixed\s+\d+', remaining, re.I)
+            or re.search('@' + MEDIA_FILENAME.pattern, remaining, re.I)):
         check.issue('NATIVE_REFERENCE_MISSING', 'readback.text', 'Unaccounted media token outside verified mentions')
 
 
