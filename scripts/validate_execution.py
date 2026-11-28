@@ -237,14 +237,15 @@ def check_native_references(check, data, saved):
     tokens = [row['token'] for row in actual if isinstance(row, dict) and row.get('kind') == 'mention'
               and isinstance(row.get('token'), str) and row['token'].strip()]
     if tokens:
-        pattern = '|'.join(re.escape(token) for token in sorted(set(tokens), key=len, reverse=True))
+        pattern = '|'.join(re.escape(token) + (r'(?!\d)' if token[-1].isdigit() else '')
+                           for token in sorted(set(tokens), key=len, reverse=True))
         matches = list(re.finditer(pattern, saved['text']))
         if [m[0] for m in matches] != tokens:
             check.issue('NATIVE_REFERENCE_OCCURRENCES', 'readback.text', 'Read back each mention in its actual text position')
         remaining = re.sub(pattern, '', saved['text'])
     else:
         remaining = saved['text']
-    if re.search(r'(?<![\w.])@(?:图片|视频|音频|素材|image|video|audio)\s*\d+|\{\{Mixed\s+\d+', remaining, re.I):
+    if re.search(r'@(?:图片|视频|音频|素材|image|video|audio)\s*\d+|\{\{Mixed\s+\d+', remaining, re.I):
         check.issue('NATIVE_REFERENCE_MISSING', 'readback.text', 'Unaccounted media token outside verified mentions')
 
 

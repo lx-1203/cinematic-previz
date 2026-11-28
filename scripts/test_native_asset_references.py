@@ -35,6 +35,13 @@ class ReferenceTests(unittest.TestCase):
         check_native_references(check, dict(expected_references=[]), dict(native_references=[], text='@图片1'))
         self.assertIn('NATIVE_REFERENCE_MISSING', {e['code'] for e in check.errors})
 
+    def test_numeric_slot_prefix_is_not_a_match(self):
+        ref = dict(role='pose', asset_id='x', kind='mention', slot='image:1')
+        check = Check(None)
+        check_native_references(check, dict(expected_references=[ref], platform='updream'),
+                                dict(native_references=[dict(ref, token='@图片1')], adapter='editor', text='参照@图片10'))
+        self.assertIn('NATIVE_REFERENCE_OCCURRENCES', {e['code'] for e in check.errors})
+
     def test_structured_port_and_asset_free_shot(self):
         for refs in ([], [dict(role='start', asset_id='abc', kind='port', slot='first_frame')]):
             check = Check(None)
