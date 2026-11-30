@@ -77,6 +77,26 @@ class GenerationTimingTests(unittest.TestCase):
         self.assertEqual(result['errors'], [])
         self.assertEqual(result['segment_count'], 3)
 
+    def test_native_speech_uses_its_available_window(self):
+        speech = dict(mode='native', basis='estimated', required_seconds=33, window_seconds=13)
+        bad = dict(package(15, 15), speech=speech)
+        self.assertEqual(report(bad)['errors'][0]['code'], 'SPEECH_OVERFLOW')
+        good = dict(package(8, 15), speech=dict(speech, required_seconds=4.2, window_seconds=5.6))
+        self.assertEqual(report(good)['errors'], [])
+
+    def test_native_window_cannot_exceed_request_or_omit_timing_basis(self):
+        speech = dict(mode='native', basis='measured', required_seconds=4.2, window_seconds=9)
+        self.assertEqual(report(dict(package(8), speech=speech))['errors'][0]['code'], 'SPEECH_WINDOW')
+        speech.update(window_seconds=7, basis=None)
+        self.assertEqual(report(dict(package(8), speech=speech))['errors'][0]['code'], 'SPEECH_WINDOW')
+
+    def test_strict_preflight_accepts_external_audio_and_silent_shots(self):
+        for mode in ('external', 'silent'):
+            d = {'generation_segments': [dict(package(8), speech={'mode': mode})]}
+            self.assertEqual(validate(d, 4, 8, require_speech=True)['errors'], [])
+        d = {'generation_segments': [package(8)]}
+        self.assertEqual(validate(d, 4, 8, require_speech=True)['errors'][0]['code'], 'SPEECH_PLAN')
+
     def test_cli_single_shot_flags_do_not_override_multi_shot_platform_limits(self):
         script = pathlib.Path(__file__).with_name('validate_duration_limits.py')
         with tempfile.TemporaryDirectory() as td:

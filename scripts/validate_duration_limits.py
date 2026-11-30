@@ -17,6 +17,9 @@ Items default to generation_mode="single_shot" for compatibility.
 Multi-shot items use generation_mode="multi_shot", distinct shot_ids, and
 platform_limits={"verified": true, "max_seconds": 30}. Optional platform
 min_seconds and allowed_seconds also apply; there is no global multi-shot cap.
+--require-speech requires each job to record speech.mode as native, external or
+silent. Native speech also requires required_seconds (including pauses),
+window_seconds (within the submitted video), and basis (measured or estimated).
 """
 from __future__ import annotations
 
@@ -45,7 +48,25 @@ def platform_bounds(value):
     return lower, upper, allowed
 
 
-def validate(data: dict, min_seconds: float, max_seconds: float) -> dict:
+def check_speech_window(speech, duration, path, errors):
+    if not isinstance(speech, dict) or speech.get('mode') not in ('native', 'external', 'silent'):
+        errors.append({'code': 'SPEECH_PLAN', 'path': path,
+                       'message': 'Record native, external or silent speech mode'})
+        return
+    if speech['mode'] != 'native':
+        return
+    required = speech.get('required_seconds')
+    window = speech.get('window_seconds')
+    if (speech.get('basis') not in ('measured', 'estimated')
+            or not number(required) or required <= 0 or not number(window) or not 0 < window <= duration):
+        errors.append({'code': 'SPEECH_WINDOW', 'path': path,
+                       'message': 'Require a measured or estimated read and a window within the submitted duration'})
+    elif required > window:
+        errors.append({'code': 'SPEECH_OVERFLOW', 'path': path,
+                       'message': f'Natural reading needs {required:g}s but only {window:g}s are available'})
+
+
+def validate(data: dict, min_seconds: float, max_seconds: float, *, require_speech=False) -> dict:
     min_seconds, max_seconds = max(4, min_seconds), min(8, max_seconds)
     errors = []
     segments = data.get("generation_segments")
@@ -109,6 +130,8 @@ def validate(data: dict, min_seconds: float, max_seconds: float) -> dict:
             )
             continue
         durations.append(duration)
+        if require_speech or 'speech' in item:
+            check_speech_window(item.get('speech'), duration, path + '.speech', errors)
         if mode == 'single_shot' and (duration < min_seconds or duration > max_seconds):
             errors.append(
                 {
@@ -151,6 +174,7 @@ def main() -> int:
     parser.add_argument("plan", type=Path)
     parser.add_argument("--min", dest="min_seconds", type=float)
     parser.add_argument("--max", dest="max_seconds", type=float)
+    parser.add_argument('--require-speech', action='store_true')
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -208,7 +232,7 @@ def main() -> int:
             )
         )
         return 2
-    report = validate(data, float(min_seconds), float(max_seconds))
+    report = validate(data, float(min_seconds), float(max_seconds), require_speech=args.require_speech)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "passed" else 1
 

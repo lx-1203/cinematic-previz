@@ -41,7 +41,7 @@ Excel分镜默认交付含图版。每个15秒包生成并校准段首帧和每�
 | 制作全景底板、俯视调度图或跨机位场景参考 | scene-assets；按镜头覆盖和空间精度选择场次总览、机位底图或三维底模 |
 | 制作首帧/三维预演 | previs.start / previs.3d |
 | 排时长或核算朗读 | timing |
-| 实际生成视频 | generation；任务间续接再加handoff |
+| 实际生成或重生成视频 | generation；先用实际提交秒数核对发声窗口，任务间续接再加handoff |
 | 实际操作某平台 | 只读相应platform模块；新增、迁入、合并或整理Updream节点都读platform.layout；跨项目每批先留空区、核对迁入，再自动排版和验收 |
 | 整理记录/项目/交付 | 对应records / organization / delivery；完整制作读workflow |
 | 采用课堂方法或查60项镜头 | camera.classroom；[课件适用条件](references/classroom-storyboard.md) |
