@@ -19,7 +19,9 @@ class ReferenceTests(unittest.TestCase):
             bind_legacy_prompt('《pose.png》', {'pose.png':'name without an actual URL'})
 
     def test_textual_refs(self):
-        for text in ['手部见《取伞.png》', '参考“取伞.webp”', '起幅取《新版首帧-单伞取物》', '参考 pose.jpg']:
+        for text in ['手部见《取伞.png》', '参考“取伞.webp”', '起幅取《新版首帧-单伞取物》', '参考 pose.jpg',
+                     '（参考节点 12345678）', '人物按C06定妆12345678', '12345678用于礼堂全景',
+                     '以12345678约束白发', '编号12345678的试音04']:
             with self.subTest(text=text):
                 self.assertTrue(textual_asset_reference(text))
 
@@ -38,7 +40,9 @@ class ReferenceTests(unittest.TestCase):
         self.assertIn('NATIVE_REFERENCE_MISSING', {e['code'] for e in checker.errors})
 
     def test_ordinary_title_and_native_display_name(self):
-        for text in ['海报上写着《非凡之爱》。', '造型取 @pose.png 。', '手部动作清晰。']:
+        for text in ['海报上写着《非凡之爱》。', '造型取 @pose.png 。', '手部动作清晰。',
+                     '148号牌，1994年10月，00:07.100切入。', '3000000用于购买种子。',
+                     '造型取 @[高龄定妆12345678](https://example.org/a12345678.png)。']:
             self.assertIsNone(textual_asset_reference(text))
 
     def test_binding_identity_and_order(self):

@@ -22,6 +22,12 @@ PLACEHOLDER = re.compile(r'\[(?=[^\]\n]*(?:描述|角色|身高|状态|时长|�
 
 MEDIA_FILENAME = re.compile(r'[\w·（）()—–.-]+\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|mp4|mov|webm|mp3|wav)\b', re.I)
 QUOTED_ASSET = re.compile(r'(?:见|对照|参考|取|依照|引用)\s*[《「“"](?:新版首帧|首帧|人物设定|动作关键帧|物品设定|动作参考|素材)[^》」”"\n]*[》」”"]')
+ASSET_NODE_ID = re.compile(
+    r'(?:参考节点|人物节点|角色节点|场景节点|音频节点|定妆|参考图)\s*[:：#]?\s*[0-9]{6,}(?![0-9])'
+    r'|(?<![0-9])[0-9]{6,}\s*(?:负责|用于)[^，。；\n]{0,24}(?:空间|横幅|台口|全景|总景|近景|机位|构图|首帧)'
+    r'|(?:以|依|按)\s*[0-9]{6,}\s*(?:约束|限定)'
+    r'|编号\s*[0-9]{6,}\s*的?(?:试音|参考图|素材)'
+)
 
 
 def textual_asset_reference(text):
@@ -33,7 +39,7 @@ def textual_asset_reference(text):
         # separately in the execution gate rather than certifying it from text.
         if match.start() == 0 or body[match.start() - 1] != '@':
             return match[0]
-    match = QUOTED_ASSET.search(body)
+    match = QUOTED_ASSET.search(body) or ASSET_NODE_ID.search(body)
     return match[0] if match else None
 
 
