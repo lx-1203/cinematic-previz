@@ -4,7 +4,7 @@ metadata:
   author: "星迹"
   version: "0.6.0"
   plugin_version: "0.6.0"
-description: Use when creating or revising 漫剧、短剧、导演分镜、Excel分镜与补图、Blender 白模预演、首帧生图、AI 视频、镜头接力、漫剧项目目录整理与回收恢复，或在 Updream、即梦使用 MCP 浏览器插件操作节点、多聊天分工和初始化工作区，或通过 LibTV 官方 Remote MCP 复用素材与整理画布；不用于单独建模或普通视频转码。
+description: Use when creating or revising 小说或文本转分镜脚本、LibTV 脚本生成器同款 Script V2、漫剧、短剧、导演分镜、Excel分镜与补图、Blender 白模预演、首帧生图、AI 视频、镜头接力、漫剧项目目录整理与回收恢复，或在 Updream、即梦使用 MCP 浏览器插件操作节点、多聊天分工和初始化工作区，或通过 LibTV 官方 Remote MCP 复用素材与整理画布；不用于单独建模或普通视频转码。
 ---
 
 # 星迹的AIGC
@@ -16,6 +16,8 @@ description: Use when creating or revising 漫剧、短剧、导演分镜、Exce
 运行 `python "<skill-dir>/scripts/sync_from_project.py"`。仅在current/updated后重新读返回的SKILL和本次参考；同步器自身更新则再运行一次。失败保留改动与活锁并报告，不能绕过。独立模式见[运行规则](references/workflow.md#每次调用前确认独立模式或项目同步模式)。
 
 ## 范围与关键边界
+
+小说、章节或场次文本转分镜脚本，或指定 LibTV 同款，先读 `script-v2`（[写法与样例](references/script-v2.md)）。默认在本地交付14列文字表，按段叙事和朗读排5–15秒，采用该模块的静帧与运动词格式。下方15秒、Excel和制作词规则适用于制作交付。仅改文学剧本或明确指定其他格式时沿用用户要求。操作真实画布再读 `platform.libtv`。
 
 每次读[core](references/core.md)，沿用已有原稿、版本、审核和授权。新项目进入制作按stages：文档剧本通过后做Excel/资产/首帧，含图Excel通过后生成视频，OpenCut剪辑；只写词或查询时完成当前交付。
 

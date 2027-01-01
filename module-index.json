@@ -350,10 +350,19 @@
       ]
     },
     {
+      "id": "script-v2",
+      "title": "小说与场次文本转 LibTV 同款十四列脚本",
+      "parent": "direction",
+      "source": {
+        "path": "references/script-v2.md"
+      },
+      "requires": ["timing", "sound"]
+    },
+    {
       "id": "storyboard",
       "title": "完整专业分镜及全部交付分支",
       "parent": "direction",
-      "summary": "完整脚本必选；专业分支合流到核心主表，保留完整视频词、最终参考节点和必要附表",
+      "summary": "完整制作分镜必选；专业分支合流到核心主表，保留完整视频词、最终参考节点和必要附表",
       "source": {
         "path": "references/director.md"
       },

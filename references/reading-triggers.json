@@ -1,6 +1,12 @@
 {
   "version": 1,
   "tasks": {
+    "script-v2": {
+      "when": "从小说、章节或场次稿拆脚本，或指定 LibTV 同款时",
+      "action": "区分原文和编导信息，按转折、动作与发声窗口写十四列脚本。",
+      "gate": "文字表可离线完成。操作真实画布时另核对目标和授权。",
+      "source": "references/script-v2.md"
+    },
     "storyboard": {
       "when": "要制作或修改 Excel 分镜时",
       "action": "先核算朗读，再排15秒大段，完成分镜与提示词检查。",
@@ -65,7 +71,7 @@
       "id": "libtv",
       "title": "需要操作 LibTV",
       "when": "本次确实要在 LibTV 中处理素材或画布时",
-      "tasks": ["storyboard", "prompt", "frame", "video"],
+      "tasks": ["script-v2", "storyboard", "prompt", "frame", "video"],
       "modules": ["platform.libtv"],
       "source": "references/libtv-mcp.md"
     }

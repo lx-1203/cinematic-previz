@@ -4,7 +4,10 @@
 
 ## 使用现成代码
 
+小说转分镜文字表使用 [script-v2](script-v2.md)。本页的完整脚本与主表指制作分镜。只交 Script V2 文字表时不启动 Excel、素材或生成任务。
+
 ~~~text
+python "<skill-dir>/scripts/read_modules.py" read script-v2
 python "<skill-dir>/scripts/read_modules.py" tree
 python "<skill-dir>/scripts/read_modules.py" tree camera --json
 python "<skill-dir>/scripts/read_modules.py" read camera.orbit lighting --json

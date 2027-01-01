@@ -24,6 +24,7 @@ ASSETS = Path(__file__).resolve().parent.parent / 'assets' / 'dashboard'
 TEXT_EXTENSIONS = {'.md', '.json', '.py', '.html', '.css', '.js', '.bat', '.yaml', '.toml'}
 PRESETS = [
     ('storyboard', '完整分镜', '查看导演分镜连同所需专业分支', ['storyboard']),
+    ('script-v2', '小说转脚本', 'LibTV 同款十四列、起幅与分秒运动词', ['script-v2']),
     ('prompt', '提示词编写', '正文格式、时长、声音和审核边界', ['prompts']),
     ('frame', '人物与首帧', '人物阶段、表情、物品和首帧输入', ['previs.start']),
     ('video', '生成视频', '生成规则、输入和能力检查；接力按需追加', ['generation']),
